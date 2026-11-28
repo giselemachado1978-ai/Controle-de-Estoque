@@ -1,0 +1,75 @@
+{
+  "name": "Alerta de Estoque Crítico",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "e9a6df76-b9a5-48fa-8cf9-ee89e83344b5",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        250,
+        300
+      ],
+      "webhookId": "alerta-estoque"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{$json.quantidade}}",
+              "operator": "less",
+              "value2": "={{$json.estoque_minimo}}"
+            }
+          ]
+        }
+      },
+      "id": "9dfa2992-fa32-4467-88ea-d2f6238eeff9",
+      "name": "If Estoque Baixo",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        470,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "message": "🚨 ALERTA: O produto {{$json.nome}} está abaixo do nível mínimo de estoque seguro!"
+      },
+      "id": "8a7ef9f2-019a-4712-9c9c-2c98762efbc8",
+      "name": "Notificar Canal/Email",
+      "type": "n8n-nodes-base.email",
+      "typeVersion": 1,
+      "position": [
+        690,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If Estoque Baixo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Estoque Baixo": {
+      "main": [
+        [
+          {
+            "node": "Notificar Canal/Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

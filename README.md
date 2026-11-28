@@ -1,28 +1,29 @@
-# Controle-de-Estoque
-Controle de Estoque - Agente de IA 
+# Agente de Consulta de Estoque Inteligente com LangGraph & n8n
 
-PROBLEMA, INTERAÇÃO COM API E SAÍDA
-Objetivo: construir agente para receber solicitações relacionadas à disponibilidade e à situação do estoque de produto. A solução consulta informações de produtos, analisa as quantidades disponíveis e os níveis mínimos de estoque, identificando situações que exigem atenção. Além disso, produz respostas úteis e verificáveis, fundamentadas nos dados consultados, sem inventar informações ou executar operações não autorizadas e trata solicitações ambíguas, produtos inexistentes ou situações fora do escopo de maneira controlada.
+Este projeto demonstra a implementação de um agente inteligente para análise e consulta de estoque, utilizando **LangGraph** para orquestração de estados e controle de fluxo, e uma estrutura complementar integrada ao **n8n** para automação de alertas de segurança.
 
-TESTES MÍNIMOS
-Os três cenários de teste abaixo foram implementados:
+## 🚀 Funcionalidades
 
-1. Análise de estoque
-Consulta um produto existente, identifica a quantidade disponível e verifica sua situação em relação ao estoque mínimo.
-2. Produto inexistente
-Consulta um código não cadastrado e trata adequadamente a ausência de informações.
-3. Comportamento alternativo
-Responde a uma pergunta conceitual sobre estoque sem realizar consulta desnecessária à API.
+- **Roteamento Inteligente de Intenção**: Identifica se o usuário precisa de informações de um produto específico (chamada de API) ou uma explicação de conceito técnico (resposta imediata).
+- **Fallback Resiliente**: Caso a API de estoque esteja fora do ar, o sistema conta com um banco mockado local para garantir a continuidade da operação.
+- **Ciclo de Segurança (Prevenção de Loops)**: Mecanismo de parada caso o grafo exceda o número aceitável de iterações.
+- **Automação com n8n**: Exportação de arquivo JSON pronto para ser importado no n8n para alertar canais ou e-mails sobre estoque crítico.
 
-LLM E ORQUESTRAÇÃO COM LANGGRAPH
-O fluxo principal da aplicação é implementado utilizando Python e LangGraph, contemplando:
-Utilização de um LLM para interpretar solicitações e participar das decisões do agente.
-Definição de um estado compartilhado para transportar informações entre as etapas.
-Implementação de nós e transições para controlar a execução.
-Transição condicional, permitindo ao agente decidir entre utilizar uma ferramenta e seguir outro caminho de execução.
-Definição de uma condição de encerramento, evitando execuções indefinidas.
+## 🛠️ Arquitetura do Grafo (LangGraph)
 
-AUTOMAÇÃO COMPLEMENTAR COM N8N
-Cria o arquivo Json que pode ser importado para configuração dos alertas de nivel de estoque crítico.
+O fluxo de execução segue as seguintes etapas estruturadas:
+
+1. **`classificador`**: Analisa a pergunta utilizando regras/regex para extrair IDs de produtos e decidir o próximo nó.
+2. **`consultador_api`**: Faz a requisição HTTP ou aciona o fallback com dados fictícios.
+3. **`gerador_resposta`**: Consolida os dados e apresenta um relatório formatado ao usuário final.
+
+---
+
+## 📊 Estrutura do Arquivo de Alerta n8n
+O arquivo gerado `workflow_n8n.json` pode ser importado diretamente no n8n. Ele configura:
+- Um **Webhook** de entrada para receber dados do produto.
+- Um nó **If (Condicional)** para verificar se a quantidade atual está abaixo do estoque mínimo.
+- Um nó de **Notificação (E-mail)** para alertas automáticos.
+```
 
 
